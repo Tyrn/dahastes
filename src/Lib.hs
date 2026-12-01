@@ -242,26 +242,34 @@ artistGroomedToJoin args asPrefix
  where
   name = maybe "" T.unpack (sArtistTag args)
 
+{- | Copies `srcFile` to `dstFile`, emitting a delayed "still working" signal
+that depends on `-v, --verbose`.
+-}
+fcopy :: FilePath -> FilePath -> App ()
+fcopy srcFile dstFile = do
+  args <- asksSettings id
+
+  let warn = if sVerbose args then "Wait...\n" else "⏳\n"
+  liftIO $ putStr warn
+
+  cp srcFile dstFile
+
+  srcSize <- liftIO $ fsize srcFile
+  dstSize <- liftIO $ fsize dstFile
+  when (srcSize /= dstSize) $ exit (ExitFailure 29)
+
 {- | Stage a tagged copy in the system temp directory, then copy that
 to the destination as a single plain write. The destination is never
 mutated after it appears.
 -}
 shipViaTemp :: FilePath -> FilePath -> Int -> App ()
-shipViaTemp srcFile dst n = do
+shipViaTemp srcFile dstFile n = do
   tmp <- liftIO $ emptySystemTempFile "tagtmp"
   let cleanup = liftIO $ removeFile tmp `catchIOError` \_ -> pure ()
   cp srcFile tmp `onException` cleanup
   setTagsToCopy n tmp `onException` cleanup
-  cp tmp dst `onException` cleanup
+  fcopy tmp dstFile `onException` cleanup
   cleanup
-
-{- | Original behavior: copy straight to the destination, then let the
-tagger rewrite @dst@ in place.
--}
-shipDirect :: FilePath -> FilePath -> Int -> App ()
-shipDirect srcFile dst n = do
-  cp srcFile dst
-  setTagsToCopy n dst
 
 -- | Makes one copy from source to destination directory.
 copyFile :: FilePath -> FilePath -> App ()
@@ -275,14 +283,13 @@ copyFile stepDown srcFile = do
 
   let n = if sReverse args then total - next + 1 else next
       dst = shapeDst args dstRoot total totw n stepDown srcFile
-      ship = if True then shipViaTemp else shipDirect
 
   exists <- testfile dst
   if exists
     then
       liftIO $ printf "File \"%s\" already copied. Review your options.\n" dst
     else do
-      unless (sDryrun args) $ ship srcFile dst n
+      unless (sDryrun args) $ shipViaTemp srcFile dst n
       putCopy n srcFile dst
 
 -- | Makes destination file path.
