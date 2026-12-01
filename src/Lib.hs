@@ -244,13 +244,15 @@ artistGroomedToJoin args asPrefix
 
 {- | Copies `srcFile` to `dstFile`, emitting a delayed "still working" signal
 that depends on `-v, --verbose`.
+
+NB Delay not yet implemented.
 -}
 fcopy :: FilePath -> FilePath -> App ()
 fcopy srcFile dstFile = do
-  args <- asksSettings id
+  -- args <- asksSettings id
 
-  let warn = if sVerbose args then "Wait...\n" else "⏳\n"
-  liftIO $ putStr warn
+  -- let warn = if sVerbose args then "Wait...\n" else "⏳"
+  -- liftIO $ putStr warn
 
   cp srcFile dstFile
 
