@@ -34,12 +34,13 @@ common common-options
 library
   import:          common-options
   hs-source-dirs:  src
-  exposed-modules: Lib, Initials, PathUtils
+  exposed-modules: Lib, Initials, PathUtils, TimeUtils
   other-modules:   Paths_dahastes
   build-depends:
     , containers
     , turtle
     , mtl
+    , time
     , async
     , process
     , temporary
