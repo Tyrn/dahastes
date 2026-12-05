@@ -27,6 +27,8 @@ import Data.Maybe
 import Data.Monoid
 import Data.String.Interpolate (i)
 import Data.Text qualified as T
+import Data.Time.Calendar (fromGregorian)
+import Data.Time.Clock (UTCTime (..), diffUTCTime, getCurrentTime)
 import Data.Version (showVersion)
 import Initials
 import PathUtils (isRelativeTo)
@@ -41,6 +43,7 @@ import System.PosixCompat.Files qualified as Posix
 import System.Process (callProcess)
 import Text.Printf
 import Text.Regex.TDFA
+import TimeUtils (formatDuration)
 import Turtle hiding (find, printf, sortBy, stderr, stdout)
 import Prelude
 
@@ -53,6 +56,7 @@ data Ctx = Ctx
   , ctxByteCount :: Integer
   , ctxFileCountWidth :: Int
   , ctxDstRoot :: FilePath
+  , ctxStart :: UTCTime
   }
 
 -- | A starting context (makes deferred initialization possible).
@@ -65,6 +69,7 @@ initialCtx args counter =
     , ctxByteCount = 0
     , ctxFileCountWidth = 1
     , ctxDstRoot = ""
+    , ctxStart = UTCTime (fromGregorian 1970 1 1) 0
     }
 
 type App = ReaderT Ctx IO
@@ -347,6 +352,7 @@ traverseAlbum srcDir = do
 copyAlbum :: App ()
 copyAlbum = do
   args <- asksSettings id
+  t0 <- liftIO $ getCurrentTime
 
   dst <- realpath (sDst args)
 
@@ -385,6 +391,7 @@ copyAlbum = do
           , ctxByteCount = size
           , ctxFileCountWidth = 1
           , ctxDstRoot = execDst
+          , ctxStart = t0
           }
     local extendCtx $ doAlbum src
     exit ExitSuccess
@@ -417,6 +424,7 @@ copyAlbum = do
         , ctxByteCount = byteCount
         , ctxFileCountWidth = fileCountWidth
         , ctxDstRoot = execDst
+        , ctxStart = t0
         }
   local extendCtx $ doAlbum src
  where
@@ -677,16 +685,19 @@ putFooter = do
   args <- asksSettings id
   total <- asks ctxFileCount
   byteCount <- asks ctxByteCount
+  t0 <- asks ctxStart
+  t1 <- liftIO $ getCurrentTime
   rd <- rdImage False
 
   let bcount = humanFine byteCount
+      dur = formatDuration $ diffUTCTime t1 t0
 
   if sVerbose args || sDryrun args
     then
       if sDryrun args
         then liftIO $ putStr (printf "\n%s\n\nTotal of %d file(s) good to copy; Volume: %s\n" rd total bcount)
-        else liftIO $ putStr (printf "\n%s\n\nTotal of %d file(s) copied; Volume: %s\n" rd total bcount)
-    else liftIO $ putStr (printf " Done(%d); Volume: %s;\n%s\n" total bcount rd)
+        else liftIO $ putStr (printf "\n%s\n\nTotal of %d file(s) copied; Volume: %s (%s)\n" rd total bcount dur)
+    else liftIO $ putStr (printf " Done(%d); Volume: %s (%s)\n%s\n" total bcount dur rd)
 
 {- Below are just musings on adb and laziness, not used for the time being -}
 
