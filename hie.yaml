@@ -1,2 +1,10 @@
 cradle:
   cabal:
+    - path: "./src"
+      component: "lib:dahastes"
+    - path: "./app"
+      component: "executable:dahastes"
+    - path: "./test"
+      component: "test:dahastes-test"
+    - path: "./bench"
+      component: "bench:dahastes-bench"

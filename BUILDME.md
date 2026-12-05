@@ -68,6 +68,13 @@ cabal haddock --open
   cabal doctest
   ```
 
+- `bench/Main.hs` may require `cabal.project.local`;
+  do not remove `cabal.project.local` from `.gitignore`
+
+```
+benchmarks: True
+```
+
 - [Calligraphy](https://github.com/jonascarpay/calligraphy),
   [Notes](https://github.com/Tyrn/dotfiles/blob/main/messy-notes/Haskell.md)
 
