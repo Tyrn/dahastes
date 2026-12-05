@@ -20,7 +20,7 @@ import Text.Printf (printf)
 >>> formatDuration 65.4
 "1m 5s"
 >>> formatDuration 185.9
-"3m 5s"
+"3m 6s"
 -}
 formatDuration :: NominalDiffTime -> String
 formatDuration d

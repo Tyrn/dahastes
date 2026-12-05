@@ -46,11 +46,27 @@ cabal build
 cabal install --installdir=$HOME/.local/bin --overwrite-policy=always
 ```
 
--- Build and watch the docs
+- Build and watch the docs
 
 ```
 cabal haddock --open
 ```
+
+- Test
+  - `Hspec`
+
+  ```
+  cabal test
+  ```
+  - Doctest
+
+  ```
+  cabal install --ignore-project doctest --flag cabal-doctest
+  ```
+
+  ```
+  cabal doctest
+  ```
 
 - [Calligraphy](https://github.com/jonascarpay/calligraphy),
   [Notes](https://github.com/Tyrn/dotfiles/blob/main/messy-notes/Haskell.md)
