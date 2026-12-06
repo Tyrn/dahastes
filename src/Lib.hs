@@ -585,14 +585,18 @@ EQ
 LT
 >>> cmpstrNaturally "alfa" "bravo"
 LT
+>>> cmpstrNaturally "2charlie" "charlie"
+GT
 -}
 cmpstrNaturally :: String -> String -> Ordering
-cmpstrNaturally xx y =
+cmpstrNaturally xx yy =
   let nx = strStripNumbers xx
-      ny = strStripNumbers y
-   in if not (null nx) && not (null ny)
-        then compare nx ny
-        else compare xx y
+      ny = strStripNumbers yy
+   in case (null nx, null ny) of
+        (False, False) -> compare nx ny
+        (True, True) -> compare xx yy
+        (True, False) -> LT
+        _ -> GT
 
 {- Console output -}
 
